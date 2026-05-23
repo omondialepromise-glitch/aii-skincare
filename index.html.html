@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — AI Skincare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--gold:#C9973A;--gold-lt:#E8C878;--blush:#B87060;--blush-lt:#E8BFB0;
+--sage:#6A9058;--ink:#0D0B0A;--ink2:#1A1614;--ink3:#2A2320;--ink4:#3D3530;
+--ivory:#FDFCF8;--ivory2:rgba(253,252,248,0.55);--ivory3:rgba(253,252,248,0.25);--ivory4:rgba(253,252,248,0.08);
+}
+html{scroll-behavior:smooth;background:#0D0B0A}
+body{font-family:'DM Sans',sans-serif;background:#0D0B0A;color:#FDFCF8;overflow-x:hidden;min-width:320px}
+.df{font-family:'Cormorant Garamond',serif}
+.mf{font-family:'DM Mono',monospace}
+.overline{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.grad-gold{background:linear-gradient(135deg,#E8C878,#C9973A,#A07020);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-blush{background:linear-gradient(135deg,#F9EDE8,#E8BFB0,#B87060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.glass{background:rgba(253,252,248,0.04);backdrop-filter:blur(18px);border:1px solid rgba(253,252,248,0.07)}
+.glass-warm{background:rgba(185,112,96,0.06);backdrop-filter:blur(18px);border:1px solid rgba(185,112,96,0.12)}
+.glass-gold{background:rgba(201,151,58,0.06);backdrop-filter:blur(16px);border:1px solid rgba(201,151,58,0.14)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(201,151,58,0.25),transparent);margin:0 2rem}
+a{text-decoration:none;color:inherit}
+section{padding:5rem 1.5rem}
+.container{max-width:1100px;margin:0 auto}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes spin-slow{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulse-dot{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+@keyframes fadein{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadein .7s ease forwards}
+.float{animation:float 5s ease-in-out infinite}
+input,textarea{font-family:'DM Sans',sans-serif;background:rgba(253,252,248,0.05);border:1px solid rgba(253,252,248,0.1);color:#FDFCF8;border-radius:12px;padding:12px 16px;font-size:14px;transition:border .3s,box-shadow .3s;width:100%}
+input:focus,textarea:focus{outline:none;border-color:rgba(201,151,58,.45);box-shadow:0 0 0 3px rgba(201,151,58,.1)}
+input::placeholder,textarea::placeholder{color:rgba(253,252,248,.28)}
+button{cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-gold{background:linear-gradient(135deg,#C9973A,#E8C878);color:#0D0B0A;border:none;border-radius:50px;padding:14px 28px;font-size:14px;font-weight:500;letter-spacing:.02em;transition:opacity .2s,transform .2s}
+.btn-gold:hover{opacity:.9;transform:scale(1.02)}
+.btn-outline{background:transparent;border:1px solid rgba(253,252,248,.15);color:rgba(253,252,248,.65);border-radius:50px;padding:13px 24px;font-size:14px;transition:border-color .3s,color .3s}
+.btn-outline:hover{border-color:rgba(201,151,58,.4);color:#FDFCF8}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 1.5rem;display:flex;align-items:center;justify-content:space-between;transition:all .4s}
+nav.scrolled{background:rgba(13,11,10,.7);backdrop-filter:blur(20px);border-bottom:1px solid rgba(253,252,248,.05);padding:12px 1.5rem}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.nav-logo-dot{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#C9973A,#B87060);display:flex;align-items:center;justify-content:center;font-size:13px;color:#0D0B0A}
+.nav-logo-text{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;letter-spacing:.18em}
+.nav-links{display:flex;gap:28px}
+.nav-links a{font-size:13px;font-weight:300;color:rgba(253,252,248,.5);transition:color .2s}
+.nav-links a:hover{color:#FDFCF8}
+.nav-cta{display:flex;align-items:center;gap:10px}
+.nav-signin{font-size:13px;color:rgba(253,252,248,.5);transition:color .2s}
+.nav-signin:hover{color:#FDFCF8}
+@media(max-width:680px){.nav-links,.nav-signin{display:none}}
+
+/* HERO */
+#hero{padding:7rem 1.5rem 4rem;position:relative;overflow:hidden;min-height:100vh;display:flex;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;width:100%}
+@media(max-width:680px){.hero-grid{grid-template-columns:1fr}}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:50px;margin-bottom:28px}
+.hero-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(46px,7vw,80px);line-height:1.01;font-weight:300;margin-bottom:20px}
+.hero-sub{font-size:15px;font-weight:300;color:rgba(253,252,248,.45);line-height:1.75;max-width:440px;margin-bottom:32px}
+.hero-btns{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+.hero-trust{display:flex;gap:20px;flex-wrap:wrap}
+.hero-trust-item{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.3);letter-spacing:.05em}
+.hero-trust-item span{color:var(--gold)}
+.scan-card{position:relative;border-radius:24px;padding:22px}
+.scan-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.metric-box{border-radius:14px;padding:12px;text-align:center}
+.metric-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(253,252,248,.35);margin-bottom:4px}
+.metric-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400}
+.float-badge{position:absolute;border-radius:16px;padding:10px 14px;min-width:80px}
+.hero-stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(201,151,58,.12)}
+.stat-item{text-align:center}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:rgba(253,252,248,.3);margin-top:4px}
+
+/* FEATURES */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:3.5rem}
+.feat-card{border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.feat-card:hover{transform:translateY(-5px)}
+.feat-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:17px}
+.feat-title{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;margin-bottom:8px}
+.feat-desc{font-size:13px;color:rgba(253,252,248,.4);line-height:1.7;font-weight:300}
+.feat-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:50px;float:right;margin-top:-4px}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem;margin-top:4rem}
+.step-card{text-align:center;position:relative}
+.step-ring{width:88px;height:88px;border-radius:50%;margin:0 auto 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.step-num{font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.3);margin-top:3px}
+.step-icon{font-size:22px}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;margin-bottom:12px}
+.step-desc{font-size:13px;color:rgba(253,252,248,.45);line-height:1.75;font-weight:300}
+.step-note{font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.2);margin-top:12px;letter-spacing:.04em}
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:3.5rem}
+@media(max-width:580px){.dash-grid{grid-template-columns:1fr}}
+.dash-card{border-radius:20px;padding:18px}
+.dash-card.wide{grid-column:span 2}
+@media(max-width:580px){.dash-card.wide{grid-column:span 1}}
+.dash-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,252,248,.3);margin-bottom:6px}
+.dash-big{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300}
+.prog-bar-wrap{height:4px;background:rgba(253,252,248,.07);border-radius:99px;overflow:hidden;margin:5px 0 3px}
+.prog-bar{height:4px;border-radius:99px;background:linear-gradient(90deg,#C9973A,#E8C878)}
+.rec-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;margin-bottom:8px}
+.rec-match{font-family:'DM Mono',monospace;font-size:9px;color:#6A9058;background:rgba(106,144,88,.1);padding:3px 8px;border-radius:50px}
+.routine-step{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(253,252,248,.04)}
+.check-circle{width:18px;height:18px;border-radius:50%;border:1px solid rgba(253,252,248,.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px}
+.check-circle.done{background:#C9973A;border-color:#C9973A;color:#0D0B0A}
+
+/* TESTIMONIALS */
+.testi-main{border-radius:24px;padding:2.5rem;position:relative;overflow:hidden;max-width:720px;margin:0 auto}
+.testi-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,2.5vw,22px);font-style:italic;font-weight:300;line-height:1.6;color:rgba(253,252,248,.8);margin-bottom:1.5rem}
+.testi-mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:1.5rem}
+.testi-mini{border-radius:16px;padding:14px;cursor:pointer;transition:border .2s}
+.testi-mini.active{border:1px solid rgba(201,151,58,.3)!important;background:rgba(201,151,58,.04)}
+.stars{display:flex;gap:3px;color:#C9973A;font-size:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#C9973A,#B87060);display:flex;align-items:center;justify-content:center;color:#0D0B0A;font-size:12px;font-weight:500;flex-shrink:0}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:1rem}
+.dot{height:6px;border-radius:99px;cursor:pointer;transition:all .3s}
+.dot.active{width:22px;background:#C9973A}
+.dot.inactive{width:6px;background:rgba(253,252,248,.15)}
+
+/* REVIEWS */
+.review-layout{display:grid;grid-template-columns:2fr 3fr;gap:2rem;margin-top:3.5rem}
+@media(max-width:680px){.review-layout{grid-template-columns:1fr}}
+.review-form{border-radius:20px;padding:24px}
+.review-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-height:520px;overflow-y:auto}
+@media(max-width:480px){.review-grid{grid-template-columns:1fr}}
+.review-card{border-radius:16px;padding:14px}
+.review-text{font-size:12px;color:rgba(253,252,248,.45);line-height:1.65;margin-top:8px;font-weight:300}
+.star-btn{cursor:pointer;font-size:22px;transition:transform .15s;background:none;border:none;padding:2px 3px}
+.star-btn:hover{transform:scale(1.2)}
+.agg-stats{display:flex;justify-content:center;gap:2.5rem;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(201,151,58,.1)}
+
+/* PRICING */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:3.5rem;max-width:720px;margin-left:auto;margin-right:auto}
+.plan-card{border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.plan-card.premium{border:1px solid rgba(201,151,58,.22)!important;box-shadow:0 0 40px rgba(201,151,58,.08)}
+.popular-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#C9973A,#E8C878);color:#0D0B0A;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.18em;padding:6px 16px;border-radius:0 0 10px 10px;white-space:nowrap}
+.plan-price{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;line-height:1}
+.feat-check{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:13px;color:rgba(253,252,248,.6);font-weight:300}
+.feat-check svg{flex-shrink:0;margin-top:2px}
+.toggle-wrap{display:inline-flex;align-items:center;gap:0;border-radius:50px;padding:4px;margin:1.5rem auto 0;display:flex;justify-content:center}
+.toggle-btn{padding:8px 22px;border-radius:50px;border:none;font-size:13px;font-weight:400;cursor:pointer;transition:all .25s;background:transparent;color:rgba(253,252,248,.4)}
+.toggle-btn.active{background:rgba(253,252,248,.08);color:#FDFCF8}
+.save-badge{font-family:'DM Mono',monospace;font-size:9px;color:#6A9058;background:rgba(106,144,88,.12);padding:3px 8px;border-radius:50px;margin-left:6px}
+
+/* COMMUNITY */
+.community-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:3.5rem}
+.journey-card{border-radius:20px;padding:18px;transition:transform .3s}
+.journey-card:hover{transform:translateY(-4px)}
+.journey-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 10px;border-radius:50px;display:inline-block;margin-bottom:10px}
+.journey-metric{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.social-btns{display:flex;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(253,252,248,.05)}
+.social-btn{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(253,252,248,.3);background:none;border:none;transition:color .2s}
+.social-btn:hover{color:rgba(253,252,248,.7)}
+.comm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:2.5rem;border-radius:20px;padding:2rem}
+@media(max-width:580px){.comm-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* FOOTER */
+footer{padding:4rem 1.5rem 2rem;border-top:1px solid rgba(253,252,248,.05);position:relative}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
+@media(max-width:680px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.footer-grid{grid-template-columns:1fr}}
+.footer-col h4{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,252,248,.25);margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:rgba(253,252,248,.4);font-weight:300;margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:#FDFCF8}
+.social-row{display:flex;gap:10px;margin-top:20px}
+.social-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;text-decoration:none}
+.social-icon:hover{border-color:rgba(201,151,58,.3)!important;color:#C9973A!important}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-top:1.5rem;border-top:1px solid rgba(253,252,248,.05)}
+.footer-bottom p{font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.18);letter-spacing:.04em}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#6A9058;display:inline-block;margin-right:6px;animation:pulse-dot 2s ease-in-out infinite}
+.section-header{text-align:center;margin-bottom:.5rem}
+.section-header .overline{margin-bottom:14px;display:block}
+.section-h2{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,56px);font-weight:300;line-height:1.1;margin-bottom:16px}
+.section-sub{font-size:14px;color:rgba(253,252,248,.4);font-weight:300;line-height:1.75;max-width:520px;margin:0 auto}
+.success-msg{text-align:center;padding:2rem 0;color:#6A9058}
+.success-msg p{font-family:'Cormorant Garamond',serif;font-size:22px;margin-top:10px}
+.success-msg span{font-size:13px;color:rgba(253,252,248,.4)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainnav">
+  <div class="nav-logo">
+    <div class="nav-logo-dot">✦</div>
+    <span class="nav-logo-text">LUMINA</span>
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#community">Community</a>
+  </div>
+  <div class="nav-cta">
+    <a href="#" class="nav-signin">Sign In</a>
+    <button class="btn-gold" style="padding:10px 20px;font-size:13px">Start Free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orb" style="width:500px;height:500px;background:rgba(184,112,96,.09);top:-100px;right:-100px"></div>
+  <div class="orb" style="width:400px;height:400px;background:rgba(201,151,58,.07);top:50%;left:-120px"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div style="animation:fadein .8s ease forwards">
+        <div class="hero-badge glass-gold overline">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse-dot 2s ease infinite"></span>
+          AI-Powered Skincare Intelligence
+        </div>
+        <h1 class="hero-h1">
+          Your Skin,<br>
+          <span class="df grad-gold" style="font-style:italic">Decoded.</span><br>
+          Perfected.
+        </h1>
+        <p class="hero-sub">Lumina's clinical-grade AI analyses 47 skin biomarkers from a single photo — delivering a dermatologist-quality routine built uniquely for you.</p>
+        <div class="hero-btns">
+          <button class="btn-gold" style="display:flex;align-items:center;gap:8px">
+            <span>⬡</span> Analyse My Skin — Free <span>→</span>
+          </button>
+          <a href="#how-it-works" class="btn-outline">See how it works</a>
+        </div>
+        <div class="hero-trust">
+          <div class="hero-trust-item"><span>✦</span> Dermatologist-Verified</div>
+          <div class="hero-trust-item"><span>⚡</span> Results in 30 Seconds</div>
+          <div class="hero-trust-item"><span>✦</span> HIPAA Compliant</div>
+        </div>
+      </div>
+      <div style="position:relative;display:flex;justify-content:center;animation:fadein 1s .2s ease both">
+        <div style="width:100%;max-width:340px;position:relative">
+          <div class="scan-card glass float">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+              <div>
+                <div class="overline" style="margin-bottom:4px">Live Analysis</div>
+                <div class="df" style="font-size:22px;font-weight:300">Skin Intelligence™</div>
+              </div>
+              <div class="glass-warm" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px">⬡</div>
+            </div>
+            <!-- SVG face scan -->
+            <div style="border-radius:16px;overflow:hidden;background:#1A1614;aspect-ratio:3/2;margin-bottom:14px">
+              <svg viewBox="0 0 300 200" style="width:100%;height:100%">
+                <defs>
+                  <radialGradient id="fg" cx="50%" cy="45%" r="42%"><stop offset="0%" stop-color="#C08070" stop-opacity=".5"/><stop offset="100%" stop-color="#0D0B0A" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="bg" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#2A2320"/><stop offset="100%" stop-color="#14100E"/></radialGradient>
+                </defs>
+                <rect width="300" height="200" fill="url(#bg)"/>
+                <ellipse cx="150" cy="88" rx="42" ry="52" fill="url(#fg)" stroke="rgba(200,150,110,.15)" stroke-width="1"/>
+                <ellipse cx="150" cy="86" rx="40" ry="50" fill="none" stroke="rgba(201,151,58,.12)" stroke-width="1" stroke-dasharray="4 3"/>
+                <circle cx="132" cy="78" r="4.5" fill="none" stroke="#C9973A" stroke-width=".8" opacity=".55"/>
+                <circle cx="168" cy="78" r="4.5" fill="none" stroke="#C9973A" stroke-width=".8" opacity=".55"/>
+                <path d="M125 100 Q150 108 175 100" fill="none" stroke="rgba(201,151,58,.3)" stroke-width=".8"/>
+                <line x1="88" y1="88" x2="212" y2="88" stroke="#C9973A" stroke-width="1.2" opacity=".5"/>
+                <line x1="88" y1="60" x2="212" y2="60" stroke="rgba(201,151,58,.1)" stroke-width=".5"/>
+                <line x1="88" y1="116" x2="212" y2="116" stroke="rgba(201,151,58,.1)" stroke-width=".5"/>
+                <line x1="88" y1="130" x2="212" y2="130" stroke="rgba(201,151,58,.08)" stroke-width=".4"/>
+                <g opacity=".5" fill="#C9973A">
+                  <circle cx="130" cy="68" r="2"/><circle cx="150" cy="64" r="2"/><circle cx="170" cy="68" r="2"/>
+                  <circle cx="126" cy="88" r="1.5"/><circle cx="150" cy="92" r="1.5"/><circle cx="174" cy="88" r="1.5"/>
+                  <circle cx="138" cy="106" r="1.5"/><circle cx="162" cy="106" r="1.5"/>
+                </g>
+                <path d="M104 42 L94 42 L94 52" stroke="#C9973A" stroke-width="1.4" fill="none" opacity=".7"/>
+                <path d="M196 42 L206 42 L206 52" stroke="#C9973A" stroke-width="1.4" fill="none" opacity=".7"/>
+                <path d="M104 146 L94 146 L94 136" stroke="#C9973A" stroke-width="1.4" fill="none" opacity=".7"/>
+                <path d="M196 146 L206 146 L206 136" stroke="#C9973A" stroke-width="1.4" fill="none" opacity=".7"/>
+                <text x="150" y="174" text-anchor="middle" fill="rgba(201,151,58,.6)" font-size="7" font-family="monospace">ANALYSING 47 BIOMARKERS</text>
+                <text x="150" y="185" text-anchor="middle" fill="rgba(253,252,248,.25)" font-size="6" font-family="monospace">SCAN COMPLETE — 99.2% CONFIDENCE</text>
+              </svg>
+            </div>
+            <div class="scan-metrics">
+              <div class="metric-box glass-warm"><div class="metric-label">Hydration</div><div class="metric-val" style="color:var(--gold)">94%</div></div>
+              <div class="metric-box glass-warm"><div class="metric-label">Radiance</div><div class="metric-val" style="color:var(--blush)">87%</div></div>
+              <div class="metric-box glass-warm"><div class="metric-label">Texture</div><div class="metric-val" style="color:var(--sage)">91%</div></div>
+            </div>
+          </div>
+          <div class="float-badge glass" style="top:-10px;right:-20px;animation:float 5s 1s ease-in-out infinite">
+            <div class="metric-label">Skin Score</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--blush)">8.7</div>
+          </div>
+          <div class="float-badge glass" style="bottom:30px;left:-16px;animation:float 5s 2s ease-in-out infinite">
+            <div class="metric-label">AI Match</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--sage)">99.2%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-val grad-gold">2.4M+</div><div class="stat-lbl">Skin Analyses</div></div>
+      <div class="stat-item"><div class="stat-val grad-gold">47</div><div class="stat-lbl">Biomarkers</div></div>
+      <div class="stat-item"><div class="stat-val grad-gold">94%</div><div class="stat-lbl">Satisfaction</div></div>
+      <div class="stat-item"><div class="stat-val grad-gold">30s</div><div class="stat-lbl">To Your Routine</div></div>
+      <div class="stat-item"><div class="stat-val grad-gold">200+</div><div class="stat-lbl">Ingredients</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Intelligence Suite</span>
+      <h2 class="section-h2">Six tools, one <span class="df grad-blush" style="font-style:italic">radiant</span> outcome</h2>
+      <p class="section-sub">Built on peer-reviewed dermatology research and trained on 10M+ annotated skin images. This isn't beauty guesswork — it's skin science.</p>
+    </div>
+    <div class="features-grid" id="features-grid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">The Process</span>
+      <h2 class="section-h2">Three steps to <span class="df grad-blush" style="font-style:italic">transformative</span> skin</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-ring glass" style="border:1px solid rgba(201,151,58,.2)"><div class="step-icon" style="color:var(--gold)">📷</div><div class="step-num">01</div></div>
+        <h3 class="step-title">Upload Your Selfie</h3>
+        <p class="step-desc">Take a photo in natural light. Our computer vision captures 47 skin indicators invisible to the naked eye.</p>
+        <p class="step-note">Works with any smartphone · Privacy-first · Never stored</p>
+      </div>
+      <div class="step-card">
+        <div class="step-ring glass" style="border:1px solid rgba(184,112,96,.2)"><div class="step-icon" style="color:var(--blush)">🧬</div><div class="step-num">02</div></div>
+        <h3 class="step-title">Deep Skin Analysis</h3>
+        <p class="step-desc">Lumina's AI maps your hydration, texture, pores, pigmentation, and aging markers. Clinical-grade in under 30 seconds.</p>
+        <p class="step-note">Trained on 10M+ dermatology images</p>
+      </div>
+      <div class="step-card">
+        <div class="step-ring glass" style="border:1px solid rgba(106,144,88,.2)"><div class="step-icon" style="color:var(--sage)">✨</div><div class="step-num">03</div></div>
+        <h3 class="step-title">Your Personal Protocol</h3>
+        <p class="step-desc">Receive a morning and evening routine with weekly adjustments as your skin evolves through seasons and stress.</p>
+        <p class="step-note">200+ active ingredient formulations</p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:3rem">
+      <button class="btn-gold">📷 Start Your Free Analysis</button>
+      <p style="margin-top:12px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.2)">No credit card · Results in 30 seconds · 100% private</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Dashboard Preview</span>
+      <h2 class="section-h2">Your skin story, <span class="df grad-gold" style="font-style:italic">beautifully</span> told</h2>
+    </div>
+    <div class="dash-grid">
+      <!-- Skin Score Chart -->
+      <div class="dash-card glass wide">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div><div class="dash-label">Skin Score Trend</div><div class="dash-big grad-gold">8.7</div></div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);background:rgba(106,144,88,.1);padding:5px 10px;border-radius:50px">↗ +25pts this month</div>
+        </div>
+        <svg viewBox="0 0 640 80" style="width:100%;height:80px">
+          <defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C9973A" stop-opacity=".25"/><stop offset="100%" stop-color="#C9973A" stop-opacity="0"/></linearGradient></defs>
+          <path d="M20 60 L100 53 L180 47 L260 39 L340 33 L420 22 L500 14 L580 8 L580 80 L20 80Z" fill="url(#cf)"/>
+          <polyline points="20,60 100,53 180,47 260,39 340,33 420,22 500,14 580,8" fill="none" stroke="#C9973A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="580" cy="8" r="4" fill="#C9973A"/>
+          <text x="20" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W1</text>
+          <text x="100" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W2</text>
+          <text x="180" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W3</text>
+          <text x="260" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W4</text>
+          <text x="340" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W5</text>
+          <text x="420" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W6</text>
+          <text x="500" y="76" fill="rgba(253,252,248,.2)" font-size="8" font-family="monospace">W7</text>
+          <text x="574" y="76" fill="rgba(201,151,58,.6)" font-size="8" font-family="monospace">W8</text>
+        </svg>
+      </div>
+      <!-- Recs -->
+      <div class="dash-card glass">
+        <div class="dash-label">AI Recommendations</div>
+        <div style="margin-top:12px">
+          <div class="rec-item glass-warm"><div><div style="font-size:12px;font-weight:500">Vitamin C Serum</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.3)">SkinCeuticals</div></div><div class="rec-match">99%</div></div>
+          <div class="rec-item glass-warm"><div><div style="font-size:12px;font-weight:500">HA Moisturizer</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.3)">The Ordinary</div></div><div class="rec-match">96%</div></div>
+          <div class="rec-item glass-warm"><div><div style="font-size:12px;font-weight:500">SPF 50 Shield</div><div style="font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.3)">EltaMD</div></div><div class="rec-match">98%</div></div>
+        </div>
+      </div>
+      <!-- Progress -->
+      <div class="dash-card glass">
+        <div class="dash-label">Before & After Progress</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
+          <div><svg viewBox="0 0 80 80" style="width:100%;border-radius:12px"><defs><radialGradient id="f1" cx="50%" cy="45%" r="40%"><stop offset="0%" stop-color="#8B6355" stop-opacity=".5"/><stop offset="100%" stop-color="#1A1614" stop-opacity="0"/></radialGradient></defs><rect width="80" height="80" fill="#1A1614" rx="8"/><ellipse cx="40" cy="36" rx="18" ry="22" fill="url(#f1)"/></svg><p style="font-size:9px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.25);text-align:center;margin-top:4px">Day 1</p></div>
+          <div><svg viewBox="0 0 80 80" style="width:100%;border-radius:12px"><defs><radialGradient id="f2" cx="50%" cy="45%" r="40%"><stop offset="0%" stop-color="#C08070" stop-opacity=".75"/><stop offset="100%" stop-color="#1A1614" stop-opacity="0"/></radialGradient></defs><rect width="80" height="80" fill="#1A1614" rx="8"/><ellipse cx="40" cy="36" rx="18" ry="22" fill="url(#f2)"/><ellipse cx="40" cy="36" rx="20" ry="24" fill="none" stroke="rgba(201,151,58,.15)" stroke-width=".8"/></svg><p style="font-size:9px;font-family:'DM Mono',monospace;color:rgba(201,151,58,.5);text-align:center;margin-top:4px">Day 30 ✓</p></div>
+        </div>
+        <div><div style="display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.35);margin-bottom:4px"><span>Dark Spots</span><span style="color:var(--sage)">+45%</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:82%"></div></div></div>
+        <div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.35);margin-bottom:4px"><span>Texture</span><span style="color:var(--sage)">+37%</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:91%"></div></div></div>
+      </div>
+      <!-- Routine planner -->
+      <div class="dash-card glass">
+        <div class="dash-label" style="margin-bottom:12px">Today's Routine</div>
+        <div class="routine-step"><div class="check-circle done">✓</div><div style="flex:1;font-size:12px;text-decoration:line-through;color:rgba(253,252,248,.3)">Gentle Cleanser</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);background:rgba(201,151,58,.1);padding:3px 7px;border-radius:50px">AM</div></div>
+        <div class="routine-step"><div class="check-circle done">✓</div><div style="flex:1;font-size:12px;text-decoration:line-through;color:rgba(253,252,248,.3)">Vit C Serum</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);background:rgba(201,151,58,.1);padding:3px 7px;border-radius:50px">AM</div></div>
+        <div class="routine-step"><div class="check-circle"></div><div style="flex:1;font-size:12px">Moisturizer</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);background:rgba(201,151,58,.1);padding:3px 7px;border-radius:50px">AM</div></div>
+        <div class="routine-step" style="border:none"><div class="check-circle"></div><div style="flex:1;font-size:12px">SPF 50+</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gold);background:rgba(201,151,58,.1);padding:3px 7px;border-radius:50px">AM</div></div>
+        <div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:10px;font-family:'DM Mono',monospace;color:rgba(253,252,248,.3);margin-bottom:6px"><span>Progress</span><span>2/4</span></div><div class="prog-bar-wrap"><div class="prog-bar" style="width:50%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Real Results</span>
+      <h2 class="section-h2">Stories from our <span class="df grad-gold" style="font-style:italic">community</span></h2>
+    </div>
+    <div style="margin-top:2.5rem">
+      <div class="testi-main glass" id="testi-main"></div>
+      <div class="dots" id="testi-dots"></div>
+      <div class="testi-mini-grid" id="testi-mini"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Feedback & Reviews</span>
+      <h2 class="section-h2">What the <span class="df grad-blush" style="font-style:italic">world</span> is saying</h2>
+    </div>
+    <div class="agg-stats">
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:36px;font-weight:300">4.9</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);letter-spacing:.15em;text-transform:uppercase;margin-top:4px">App Store</div></div>
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:36px;font-weight:300">94%</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);letter-spacing:.15em;text-transform:uppercase;margin-top:4px">Recommend</div></div>
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:36px;font-weight:300">2.4M</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);letter-spacing:.15em;text-transform:uppercase;margin-top:4px">Reviews</div></div>
+    </div>
+    <div class="review-layout">
+      <div class="review-form glass">
+        <h3 class="df" style="font-size:24px;font-weight:300;margin-bottom:20px">Share your story</h3>
+        <div id="review-form-content">
+          <div style="margin-bottom:14px">
+            <div class="overline" style="margin-bottom:8px">Your Name</div>
+            <input id="rev-name" type="text" placeholder="First name only">
+          </div>
+          <div style="margin-bottom:14px">
+            <div class="overline" style="margin-bottom:8px">Rating</div>
+            <div id="star-rating" style="display:flex;gap:4px"></div>
+          </div>
+          <div style="margin-bottom:18px">
+            <div class="overline" style="margin-bottom:8px">Your Experience</div>
+            <textarea id="rev-text" rows="5" placeholder="Tell us about your skin transformation..."></textarea>
+          </div>
+          <button class="btn-gold" style="width:100%" onclick="submitReview()">✉ Submit Review</button>
+        </div>
+        <div id="review-success" style="display:none" class="success-msg">
+          <div style="font-size:40px">✦</div>
+          <p>Thank you!</p>
+          <span>Your review will appear after verification.</span>
+        </div>
+      </div>
+      <div class="review-grid" id="review-grid"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Pricing</span>
+      <h2 class="section-h2">Invest in your skin, <span class="df grad-gold" style="font-style:italic">wisely</span></h2>
+    </div>
+    <div class="toggle-wrap glass" style="max-width:260px;margin:1.5rem auto 0">
+      <button class="toggle-btn" id="tog-monthly" onclick="setPlan('monthly')">Monthly</button>
+      <button class="toggle-btn active" id="tog-annual" onclick="setPlan('annual')">Annual <span class="save-badge">SAVE 37%</span></button>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan-card glass">
+        <div class="overline" style="margin-bottom:8px">Free</div>
+        <div class="df" style="font-size:14px;color:rgba(253,252,248,.4);font-weight:300;margin-bottom:16px">Start your skin journey</div>
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:24px">
+          <div class="plan-price">$0</div>
+          <div style="font-size:13px;color:rgba(253,252,248,.3);margin-bottom:10px">/ forever</div>
+        </div>
+        <a href="#" class="btn-outline" style="display:block;text-align:center;padding:13px;border-radius:14px;margin-bottom:24px">Get Started Free</a>
+        <div id="free-features"></div>
+      </div>
+      <div class="plan-card glass premium">
+        <div class="popular-badge">✦ MOST POPULAR</div>
+        <div class="overline" style="margin-bottom:8px;margin-top:18px">Premium</div>
+        <div class="df" style="font-size:14px;color:rgba(253,252,248,.4);font-weight:300;margin-bottom:16px">The complete transformation</div>
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:6px">
+          <div class="plan-price grad-gold" id="premium-price">$12</div>
+          <div style="font-size:13px;color:rgba(253,252,248,.3);margin-bottom:10px">/ mo</div>
+        </div>
+        <div id="annual-note" style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.25);margin-bottom:18px">Billed as $144/year</div>
+        <button class="btn-gold" style="width:100%;border-radius:14px;margin-bottom:24px">Start 14-Day Free Trial →</button>
+        <div id="premium-features"></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.18);margin-top:1.5rem">All plans include 14-day free trial · Cancel anytime · No hidden fees</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="container">
+    <div class="section-header">
+      <span class="overline">Community</span>
+      <h2 class="section-h2">Real journeys, <span class="df grad-gold" style="font-style:italic">anonymously</span> shared</h2>
+      <p class="section-sub">Browse real skin transformation data — anonymized, consensual, inspiring. See what's possible with consistent AI-guided skincare.</p>
+    </div>
+    <div class="community-grid" id="community-grid"></div>
+    <div class="comm-stats glass">
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:34px;font-weight:300">2.4M</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);text-transform:uppercase;letter-spacing:.15em;margin-top:4px">Members</div></div>
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:34px;font-weight:300">180+</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);text-transform:uppercase;letter-spacing:.15em;margin-top:4px">Countries</div></div>
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:34px;font-weight:300">47K</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);text-transform:uppercase;letter-spacing:.15em;margin-top:4px">Journeys</div></div>
+      <div style="text-align:center"><div class="df grad-gold" style="font-size:34px;font-weight:300">12M+</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.25);text-transform:uppercase;letter-spacing:.15em;margin-top:4px">Interactions</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="orb" style="width:400px;height:300px;background:rgba(201,151,58,.03);bottom:0;left:50%;transform:translateX(-50%)"></div>
+  <div class="container" style="position:relative">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="nav-logo" style="margin-bottom:16px"><div class="nav-logo-dot">✦</div><span class="nav-logo-text">LUMINA</span></div>
+        <p style="font-size:13px;color:rgba(253,252,248,.35);font-weight:300;line-height:1.75;max-width:280px;margin-bottom:20px">The world's most advanced AI skincare platform. Clinical-grade analysis, personalized routines, and 2.4M+ members.</p>
+        <div style="margin-bottom:8px"><div class="overline" style="margin-bottom:8px">Weekly Skin Intelligence</div></div>
+        <div style="display:flex" id="newsletter-wrap">
+          <input type="email" id="nl-email" placeholder="Your email" style="border-radius:12px 0 0 12px;border-right:none">
+          <button onclick="subscribeNL()" style="background:linear-gradient(135deg,#C9973A,#E8C878);color:#0D0B0A;border:none;border-radius:0 12px 12px 0;padding:0 16px;font-size:18px;cursor:pointer">→</button>
+        </div>
+        <div id="nl-success" style="display:none;font-size:13px;color:var(--sage)">You're in! Check your inbox. ✦</div>
+        <div class="social-row">
+          <a class="social-icon glass" href="#" style="color:rgba(253,252,248,.4)">𝕀</a>
+          <a class="social-icon glass" href="#" style="color:rgba(253,252,248,.4)">𝕏</a>
+          <a class="social-icon glass" href="#" style="color:rgba(253,252,248,.4)">▶</a>
+          <a class="social-icon glass" href="#" style="color:rgba(253,252,248,.4)">in</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#">AI Skin Analysis</a><a href="#">Skincare Routines</a><a href="#">Progress Tracking</a><a href="#">Ingredient Checker</a><a href="#">AI Coach</a><a href="#">Product Finder</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Lumina</a><a href="#">Our Science</a><a href="#">Careers</a><a href="#">Press</a><a href="#">Blog</a><a href="#">Investors</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Help Center</a><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">HIPAA Notice</a><a href="#">Contact Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Lumina Technologies Inc. All rights reserved.</p>
+      <p><span class="status-dot"></span>All systems operational</p>
+      <p>HIPAA · SOC 2 · GDPR · ISO 27001</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+const FEATURES=[
+  {icon:'📷',title:'AI Skin Analysis',desc:'Upload a selfie and receive a clinical breakdown of 47 unique skin biomarkers — from moisture levels to UV damage mapping.',tag:'Instant',color:'#C9973A'},
+  {icon:'🧬',title:'Personalized Routines',desc:'Our AI builds AM and PM routines from 200+ dermatologist-curated ingredients, matched to your exact skin profile.',tag:'Adaptive',color:'#B87060'},
+  {icon:'📊',title:'Progress Tracking',desc:'Weekly visual comparisons and data-driven skin score graphs show measurable improvement — honest and science-backed.',tag:'Weekly',color:'#6A9058'},
+  {icon:'🔬',title:'Ingredient Checker',desc:'Scan any product and instantly know if its formula is safe for your skin type, allergies, and current routine.',tag:'Safety First',color:'#C9973A'},
+  {icon:'🤖',title:'AI Skincare Coach',desc:'Chat with your personal AI dermatology coach 24/7. Ask anything — from hormonal breakouts to anti-aging protocols.',tag:'24/7',color:'#B87060'},
+  {icon:'🎁',title:'Product Recommendations',desc:'Shop from 10,000+ curated products ranked by compatibility with your unique skin DNA. Zero guesswork.',tag:'10K+ Products',color:'#6A9058'},
+];
+const fg=document.getElementById('features-grid');
+FEATURES.forEach(f=>{
+  const c=document.createElement('div');
+  c.className='feat-card glass';
+  c.innerHTML=`<div style="float:right"><span class="feat-tag" style="background:${f.color}18;color:${f.color}">${f.tag}</span></div><div class="feat-icon" style="background:${f.color}18;color:${f.color}">${f.icon}</div><div class="feat-title">${f.title}</div><p class="feat-desc">${f.desc}</p>`;
+  fg.appendChild(c);
+});
+
+const TESTIS=[
+  {name:'Amara Osei',loc:'Lagos, Nigeria',av:'AO',role:'Content Creator',q:'I spent years throwing money at products that didn\'t work. Lumina identified my melanin-specific hyperpigmentation in seconds and built a protocol that actually delivered. My skin has never looked better.',score:'9.2',imp:'+34%',stars:5},
+  {name:'Mei Lin',loc:'Singapore',av:'ML',role:'Investment Analyst',q:'The ingredient checker alone is worth everything. Found out three products I\'d been layering were cancelling each other out. The AI coach walked me through a new routine and I saw results in two weeks.',score:'8.8',imp:'+28%',stars:5},
+  {name:'Sofia Reinholt',loc:'Copenhagen',av:'SR',role:'Architect',q:'Lumina removes all the anxiety from skincare entirely. My AI coach even adjusted my routine when I mentioned I\'d been under stress. That level of nuance is extraordinary — this is genuinely the future.',score:'9.5',imp:'+41%',stars:5},
+  {name:'Priya Sharma',loc:'Mumbai, India',av:'PS',role:'Dermatology Resident',q:'As a dermatology resident, I was skeptical. But the AI\'s biomarker analysis is legitimately clinical-grade. I now recommend Lumina to my patients as a complementary tool.',score:'9.0',imp:'+29%',stars:5},
+];
+let activeT=0;
+function renderTesti(){
+  const t=TESTIS[activeT];
+  const stars='★'.repeat(t.stars)+'☆'.repeat(5-t.stars);
+  document.getElementById('testi-main').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px"><div class="avatar">${t.av}</div><div><div class="df" style="font-size:18px;font-weight:300">${t.name}</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(253,252,248,.35)">${t.role} · ${t.loc}</div></div></div>
+      <div class="stars">${stars}</div>
+    </div>
+    <p class="testi-quote">"${t.q}"</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:2rem"><div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.3);margin-bottom:4px">SKIN SCORE</div><div class="df grad-gold" style="font-size:28px;font-weight:300">${t.score}</div></div><div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.3);margin-bottom:4px">IMPROVEMENT</div><div class="df" style="font-size:28px;font-weight:300;color:var(--sage)">${t.imp}</div></div></div>
+      <div style="display:flex;gap:8px"><button onclick="prevT()" style="width:36px;height:36px;border-radius:50%;background:rgba(253,252,248,.04);border:1px solid rgba(253,252,248,.08);color:rgba(253,252,248,.6);font-size:16px">‹</button><button onclick="nextT()" style="width:36px;height:36px;border-radius:50%;background:rgba(253,252,248,.04);border:1px solid rgba(253,252,248,.08);color:rgba(253,252,248,.6);font-size:16px">›</button></div>
+    </div>
+  `;
+  const dotsEl=document.getElementById('testi-dots');
+  dotsEl.innerHTML=TESTIS.map((_,i)=>`<div class="dot ${i===activeT?'active':'inactive'}" onclick="setT(${i})"></div>`).join('');
+  const mini=document.getElementById('testi-mini');
+  mini.innerHTML=TESTIS.map((tm,i)=>`<div class="testi-mini glass ${i===activeT?'active':''}" onclick="setT(${i})"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="avatar" style="width:30px;height:30px;font-size:10px">${tm.av}</div><div><div style="font-size:12px;font-weight:500">${tm.name}</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.3)">${tm.loc}</div></div></div><div class="stars" style="font-size:10px;margin-bottom:8px">${'★'.repeat(tm.stars)}</div><p style="font-size:11px;color:rgba(253,252,248,.4);line-height:1.55;font-weight:300">"${tm.q.substring(0,80)}..."</p><div style="display:flex;justify-content:space-between;margin-top:8px"><span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--gold)">${tm.score}</span><span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--sage)">${tm.imp}</span></div></div>`).join('');
+}
+function setT(i){activeT=i;renderTesti();}
+function prevT(){activeT=(activeT-1+TESTIS.length)%TESTIS.length;renderTesti();}
+function nextT(){activeT=(activeT+1)%TESTIS.length;renderTesti();}
+renderTesti();
+
+// Reviews
+const REVIEWS=[
+  {av:'SK',name:'Sophie K.',score:'9.1',stars:5,text:'The AI coach is impressive. Asked about retinol and niacinamide layering and got a nuanced answer instantly.',verified:true},
+  {av:'JT',name:'James T.',score:'8.4',stars:5,text:'Progress photos feature is addictive. Week-over-week skin score improvement keeps me consistent.'},
+  {av:'FN',name:'Fatima N.',score:'9.6',stars:5,text:'Finally a skincare app that understands darker skin tones. The hyperpigmentation protocol is genuinely tailored.',verified:true},
+  {av:'CM',name:'Carlos M.',score:'8.9',stars:4,text:'As a guy, skincare has always been confusing. Lumina just told me exactly what to do. Simple, effective.'},
+  {av:'YA',name:'Yuki A.',score:'9.3',stars:5,text:'The ingredient scanner saved me from a product that would have reacted badly with my current actives.',verified:true},
+  {av:'RB',name:'Rachel B.',score:'8.7',stars:5,text:'Three months in. Clearest skin of my adult life. The routine adjusts as seasons change — huge bonus.',verified:true},
+];
+const rg=document.getElementById('review-grid');
+REVIEWS.forEach(r=>{
+  const d=document.createElement('div');
+  d.className='review-card glass';
+  d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:30px;height:30px;font-size:10px">${r.av}</div><div><div style="font-size:12px;font-weight:500">${r.name}</div>${r.verified?'<div style="font-family:\'DM Mono\',monospace;font-size:9px;color:var(--sage)">✓ VERIFIED</div>':''}</div></div><span style="font-family:\'DM Mono\',monospace;font-size:10px;color:var(--gold)">${r.score}</span></div><div class="stars" style="font-size:10px;margin-bottom:8px">${'★'.repeat(r.stars)+'☆'.repeat(5-r.stars)}</div><p class="review-text">${r.text}</p>`;
+  rg.appendChild(d);
+});
+
+// Star rating
+let selStars=0;
+const sr=document.getElementById('star-rating');
+function renderStars(){
+  sr.innerHTML=[1,2,3,4,5].map(i=>`<button class="star-btn" onclick="setStar(${i})" style="color:${i<=selStars?'#C9973A':'rgba(253,252,248,.2)'}">${i<=selStars?'★':'☆'}</button>`).join('');
+}
+function setStar(n){selStars=n;renderStars();}
+renderStars();
+function submitReview(){
+  const n=document.getElementById('rev-name').value;
+  const t=document.getElementById('rev-text').value;
+  if(!n||!t||!selStars)return;
+  document.getElementById('review-form-content').style.display='none';
+  document.getElementById('review-success').style.display='block';
+}
+
+// Pricing
+let planMode='annual';
+const FREE_F=['One-time skin analysis','Basic skin score','Weekly skincare tips','3 product recommendations','Community access'];
+const FREE_X=['AI Skincare Coach','Ingredient scanner','Progress tracking','Personalized routine builder'];
+const PREM_F=['Unlimited skin analyses','Full 47-biomarker deep scan','Dynamic routine builder (AM+PM)','AI Skincare Coach — unlimited','Ingredient scanner — unlimited','Weekly progress tracking','Before & after photos','10,000+ product database','Seasonal routine adjustments','Priority 24h support'];
+function renderFeatures(){
+  document.getElementById('free-features').innerHTML=
+    FREE_F.map(f=>`<div class="feat-check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="#C9973A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${f}</div>`).join('')+
+    FREE_X.map(f=>`<div class="feat-check" style="opacity:.3"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="rgba(253,252,248,.4)" stroke-width="1.2"/></svg><s>${f}</s></div>`).join('');
+  document.getElementById('premium-features').innerHTML=
+    PREM_F.map(f=>`<div class="feat-check"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="#C9973A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${f}</div>`).join('');
+  const annual=planMode==='annual';
+  document.getElementById('premium-price').textContent=annual?'$12':'$19';
+  document.getElementById('annual-note').style.display=annual?'block':'none';
+}
+function setPlan(mode){
+  planMode=mode;
+  document.getElementById('tog-monthly').classList.toggle('active',mode==='monthly');
+  document.getElementById('tog-annual').classList.toggle('active',mode==='annual');
+  renderFeatures();
+}
+renderFeatures();
+
+// Community
+const JOURNEYS=[
+  {cond:'Hormonal Acne',days:60,imp:'+22pts',tag:'Acne',color:'#B87060',vals:[54,58,62,67,71,76],likes:1243,comments:87},
+  {cond:'Hyperpigmentation',days:45,imp:'+21pts',tag:'Pigmentation',color:'#C9973A',vals:[61,64,69,73,78,82],likes:986,comments:64},
+  {cond:'Anti-Aging Protocol',days:90,imp:'+31pts',tag:'Anti-Aging',color:'#6A9058',vals:[48,53,58,64,70,79],likes:2104,comments:143},
+  {cond:'Redness & Sensitivity',days:30,imp:'+22pts',tag:'Sensitive',color:'#B87060',vals:[55,59,64,70,74,77],likes:741,comments:52},
+];
+const cg=document.getElementById('community-grid');
+JOURNEYS.forEach((j,ji)=>{
+  const min=Math.min(...j.vals),max=Math.max(...j.vals),range=max-min||1;
+  const pts=j.vals.map((v,i)=>`${(i/(j.vals.length-1))*100},${30-((v-min)/range)*30}`).join(' ');
+  const d=document.createElement('div');
+  d.className='journey-card glass';
+  d.innerHTML=`
+    <div><span class="journey-tag" style="background:${j.color}18;color:${j.color}">${j.tag}</span></div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:4px">${j.cond}</div>
+    <div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.3)">${j.days}-day journey</div>
+    <svg viewBox="0 0 100 36" style="width:100%;height:46px;margin:12px 0 4px">
+      <defs><linearGradient id="jg${ji}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${j.color}" stop-opacity=".3"/><stop offset="100%" stop-color="${j.color}" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="0,30 ${pts} 100,30" fill="url(#jg${ji})"/>
+      <polyline points="${pts}" fill="none" stroke="${j.color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="100" cy="${30-((j.vals[j.vals.length-1]-min)/range)*30}" r="3" fill="${j.color}"/>
+    </svg>
+    <div class="journey-metric">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300" class="grad-gold">${j.imp}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:9px;color:rgba(253,252,248,.3)">SKIN SCORE ↗</div>
+    </div>
+    <div class="social-btns">
+      <button class="social-btn">♡ ${j.likes.toLocaleString()}</button>
+      <button class="social-btn">◯ ${j.comments}</button>
+      <button class="social-btn" style="margin-left:auto;color:${j.color};font-size:9px;font-family:'DM Mono',monospace">View Journey</button>
+    </div>`;
+  cg.appendChild(d);
+});
+
+// Newsletter
+function subscribeNL(){
+  const e=document.getElementById('nl-email').value;
+  if(!e)return;
+  document.getElementById('newsletter-wrap').style.display='none';
+  document.getElementById('nl-success').style.display='block';
+}
+
+// Nav scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainnav').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// Intersection Observer for fade-in
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}});
+},{threshold:0.1});
+document.querySelectorAll('section').forEach(s=>{
+  s.style.opacity='0';s.style.transform='translateY(30px)';s.style.transition='opacity .7s ease, transform .7s ease';
+  obs.observe(s);
+});
+document.getElementById('hero').style.opacity='1';document.getElementById('hero').style.transform='none';
+</script>
+</body>
+</html>
